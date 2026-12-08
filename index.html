@@ -1,412 +1,901 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WATI Billing Registration</title>
+<title>Account &amp; Billing Registration | The Messenger Network</title>
+<meta name="description" content="Set up your Messenger Network account. Share your business and billing details so we can prepare your profile and invoice.">
+<meta name="theme-color" content="#202a43">
+<link rel="icon" href="assets/TMN-Logo-Orange.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --brand: #0f766e;
-    --brand-dark: #115e59;
-    --brand-soft: #ccfbf1;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --bg: #f8fafc;
-    --error: #dc2626;
-    --radius: 12px;
+    /* The Messenger Network CI */
+    --navy: #202a43;
+    --navy-deep: #141b2e;
+    --green: #57d163;
+    --green-dark: #3fb84c;
+    --green-soft: #eafaec;
+    --orange: #ff8f1c;
+    --teal: #2a7b9b;
+    --brand-stripe: linear-gradient(90deg, #2a7b9b 0%, #57c785 33%, #ff8f1c 68%);
+    --ink: #202a43;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --field: #f7f8fa;
+    --bg: #f4f6f9;
+    --error: #e5484d;
+    --error-soft: #fff1f1;
+    --radius: 20px;
+    --pill: 100px;
+    --shadow: 0 30px 60px -20px rgba(20, 27, 46, .35);
+    --ease: cubic-bezier(.2, .8, .2, 1);
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--ink);
     background: var(--bg);
-    line-height: 1.5;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  header.site {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+  header.site::after { content: ""; display: block; height: 4px; background: var(--brand-stripe); }
+  .nav { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .nav img { height: 52px; width: auto; display: block; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-weight: 800; font-size: 15px; letter-spacing: .01em;
+    border-radius: var(--pill); padding: 13px 26px; cursor: pointer; border: 2px solid transparent;
+    text-decoration: none; transition: transform .15s var(--ease), background .2s, box-shadow .2s, border-color .2s, color .2s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 10px 24px -10px rgba(87,209,99,.8); }
+  .btn-green:hover { background: var(--green-dark); }
+  .btn-navy { background: linear-gradient(110deg, var(--navy) 55%, #3b4a6b); color: #fff; box-shadow: 0 10px 24px -12px rgba(32,42,67,.9); }
+  .btn-navy:hover { background: var(--navy-deep); }
+  .btn-outline { border-color: var(--green); color: var(--green-dark); background: transparent; }
+  .btn-outline:hover { background: var(--green-soft); }
+  .btn-ghost { background: transparent; color: var(--muted); padding-left: 12px; padding-right: 12px; }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn:focus-visible, .linkbtn:focus-visible { outline: 3px solid rgba(87,209,99,.5); outline-offset: 3px; }
+  .btn[disabled] { opacity: .7; cursor: progress; }
+
+  /* ---------- Hero ---------- */
   .hero {
-    background: linear-gradient(135deg, var(--brand) 0%, #134e4a 100%);
-    color: #fff;
-    padding: 56px 20px 120px;
+    position: relative; overflow: hidden; color: #fff; text-align: center;
+    padding: 72px 24px 190px;
+    background:
+      radial-gradient(900px 500px at 0% 0%, rgba(87,209,99,.55), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(42,123,155,.45), transparent 60%),
+      linear-gradient(135deg, #1d4d55 0%, var(--navy) 45%, #0c2550 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
   }
-  .hero-inner { max-width: 1080px; margin: 0 auto; display: grid; gap: 40px; grid-template-columns: 1.1fr 1fr; align-items: start; }
-  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 999px; }
-  h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.15; margin: 16px 0 12px; }
-  .hero p { font-size: 18px; opacity: .9; margin: 0 0 24px; }
-  .benefits { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-  .benefits li { display: flex; gap: 12px; align-items: flex-start; }
-  .benefits li::before { content: "✓"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
-
-  .card {
-    background: #fff;
-    border-radius: var(--radius);
-    box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-    padding: 28px;
-    color: var(--ink);
-    margin-bottom: -80px;
+  .hero .net { position: absolute; opacity: .09; pointer-events: none; filter: brightness(0) invert(1); }
+  .hero .net.a { width: 520px; left: -140px; top: 30px; transform: rotate(-12deg); }
+  .hero .net.b { width: 420px; right: -100px; top: 120px; transform: rotate(18deg); }
+  .hero-inner { position: relative; max-width: 820px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    padding: 7px 16px; border-radius: var(--pill); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18);
   }
-  .card h2 { margin: 0 0 4px; font-size: 22px; }
-  .card .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(87,209,99,.25); }
+  .hero h1 { font-size: clamp(34px, 5.2vw, 58px); line-height: 1.08; font-weight: 900; margin: 20px 0 16px; letter-spacing: -.01em; }
+  .hero h1 .grad { display: block; }
+  .grad { background: linear-gradient(90deg, #8ff09a, var(--green) 40%, #3cc7b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { font-size: 19px; color: rgba(255,255,255,.82); max-width: 620px; margin: 0 auto 26px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; font-size: 15px; color: rgba(255,255,255,.85); }
+  .chips span { display: inline-flex; align-items: center; gap: 8px; }
+  .chips svg { width: 18px; height: 18px; color: var(--green); }
 
-  .steps { display: flex; gap: 8px; margin-bottom: 20px; }
-  .steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); transition: background .2s; }
-  .steps span.on { background: var(--brand); }
-  .step-label { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-
-  fieldset { border: 0; padding: 0; margin: 0; display: none; }
-  fieldset.active { display: block; }
-  legend { font-weight: 700; font-size: 16px; margin-bottom: 12px; padding: 0; }
-
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .field { margin-bottom: 14px; }
-  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-  label .opt { font-weight: 400; color: var(--muted); }
-  input, select, textarea {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font: inherit;
-    font-size: 15px;
-    background: #fff;
-    color: var(--ink);
+  /* ---------- Form shell ---------- */
+  main { scroll-margin-top: 96px; max-width: 1080px; margin: -150px auto 0; padding: 0 20px 64px; position: relative; z-index: 2; }
+  .shell { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 290px 1fr; overflow: hidden; }
+  aside.rail { background: linear-gradient(180deg, #f7faf8, #f2f5fa); padding: 34px 28px; border-right: 1px solid var(--line); }
+  .rail h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; font-weight: 800; }
+  .stepper { list-style: none; margin: 0; padding: 0; position: relative; }
+  .stepper li { position: relative; display: flex; gap: 14px; padding-bottom: 26px; }
+  .stepper li:last-child { padding-bottom: 0; }
+  .stepper li:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 38px; bottom: 4px; width: 2px; background: var(--line); border-radius: 2px; }
+  .stepper li.done:not(:last-child)::before { background: var(--green); }
+  .bubble {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+    background: #fff; border: 2px solid var(--line); color: var(--muted); transition: all .25s var(--ease);
   }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
-  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--error); }
-  .err { color: var(--error); font-size: 13px; margin-top: 4px; display: none; }
-  .field.invalid .err { display: block; }
-  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .stepper li.current .bubble { border-color: var(--green); color: var(--green-dark); box-shadow: 0 0 0 5px rgba(87,209,99,.18); }
+  .stepper li.done .bubble { background: var(--green); border-color: var(--green); color: #fff; }
+  .stepper li.done .bubble span { display: none; }
+  .stepper li.done .bubble::after { content: ""; width: 12px; height: 7px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .stepper .t { font-weight: 800; font-size: 15px; line-height: 1.3; padding-top: 7px; }
+  .stepper .d { font-size: 13px; color: var(--muted); }
+  .stepper li.upcoming .t { color: var(--muted); }
+  .stepper button.jump { all: unset; cursor: pointer; display: flex; gap: 14px; border-radius: 12px; }
+  .stepper button.jump:focus-visible { outline: 3px solid rgba(87,209,99,.5); outline-offset: 4px; }
+  .rail .help { margin-top: 34px; padding: 18px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; }
+  .rail .help strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .rail .help a { color: var(--green); font-weight: 800; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .rail .help a svg { width: 16px; height: 16px; }
+  .rail .secure { display: flex; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 18px; align-items: flex-start; }
+  .rail .secure svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--green-dark); }
 
-  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .plan input { position: absolute; opacity: 0; pointer-events: none; }
-  .plan label {
-    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; margin: 0; height: 100%;
-    display: flex; flex-direction: column; gap: 2px; font-weight: 600; transition: border-color .15s, background .15s;
+  .panel { padding: 38px 44px 34px; min-height: 560px; display: flex; flex-direction: column; }
+  .mobile-progress { display: none; }
+  .progress-track { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--brand-stripe); background-size: 300% 100%; width: 25%; transition: width .4s var(--ease); border-radius: 6px; }
+  .restore {
+    display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--green-soft); color: #23662b; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px;
   }
-  .plan label small { font-weight: 400; color: var(--muted); font-size: 12px; }
-  .plan input:checked + label { border-color: var(--brand); background: #f0fdfa; }
-  .plan input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .restore.show { display: flex; }
+  .linkbtn { all: unset; cursor: pointer; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }
 
-  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
-  .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
-  .check label { font-weight: 400; margin: 0; }
+  form { flex: 1; display: flex; flex-direction: column; }
+  .step { display: none; animation: in .35s var(--ease); }
+  .step.active { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .step-kicker { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green-dark); margin: 0 0 6px; }
+  .step h3 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; font-weight: 900; }
+  .step .intro { color: var(--muted); margin: 0 0 26px; font-size: 16px; }
 
-  .actions { display: flex; gap: 10px; justify-content: space-between; margin-top: 8px; }
-  button {
-    font: inherit; font-weight: 600; font-size: 15px; border-radius: 8px; padding: 12px 20px; cursor: pointer; border: 0;
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .col-2 { grid-column: span 2; }
+  .field { margin-bottom: 20px; position: relative; }
+  .field label.lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 800; font-size: 15px; margin-bottom: 7px; }
+  .field .opt { font-weight: 600; font-size: 13px; color: var(--muted); }
+  .control { position: relative; display: flex; align-items: stretch; }
+  input[type=text], input[type=email], input[type=tel], select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--field); border: 2px solid transparent; border-radius: 14px; padding: 14px 16px;
+    transition: border-color .2s, background .2s, box-shadow .2s; appearance: none; -webkit-appearance: none;
   }
-  .primary { background: var(--brand); color: #fff; margin-left: auto; }
-  .primary:hover { background: var(--brand-dark); }
-  .primary:disabled { opacity: .6; cursor: wait; }
-  .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  .form-error { background: #fef2f2; color: var(--error); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; display: none; }
-
-  .success { display: none; text-align: center; padding: 20px 0; }
-  .success .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-size: 32px; margin: 0 auto 12px; }
-
-  main { max-width: 1080px; margin: 0 auto; padding: 120px 20px 48px; }
-  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .info div { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  .info h3 { margin: 0 0 6px; font-size: 16px; }
-  .info p { margin: 0; color: var(--muted); font-size: 14px; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 20px 40px; }
-
-  @media (max-width: 860px) {
-    .hero { padding-bottom: 40px; }
-    .hero-inner { grid-template-columns: 1fr; }
-    .card { margin-bottom: 0; }
-    main { padding-top: 40px; }
-    .info { grid-template-columns: 1fr; }
+  input::placeholder { color: #a3aab8; }
+  input:hover, select:hover { background: #f1f3f6; }
+  input:focus, select:focus { outline: none; background: #fff; border-color: var(--green); box-shadow: 0 0 0 5px rgba(87,209,99,.15); }
+  select { padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23202a43' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; cursor: pointer; }
+  select:invalid { color: #a3aab8; }
+  .prefix {
+    display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; font-weight: 800; font-size: 15px;
+    background: #eceff3; border-radius: 14px 0 0 14px; white-space: nowrap; color: var(--navy); border: 2px solid transparent; border-right: 0;
   }
-  @media (max-width: 520px) {
-    .row, .plans { grid-template-columns: 1fr; }
-    .card { padding: 20px; }
+  .prefix + input { border-radius: 0 14px 14px 0; }
+  .control .ok-mark { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) scale(.6); opacity: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--green); display: grid; place-items: center; transition: all .2s var(--ease); pointer-events: none; }
+  .control .ok-mark::after { content: ""; width: 9px; height: 5px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) translate(1px,-1px); }
+  .field.valid .ok-mark { opacity: 1; transform: translateY(-50%) scale(1); }
+  .field.valid input { padding-right: 46px; }
+  .help-text { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .err { display: none; align-items: center; gap: 6px; color: var(--error); font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+  .err::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: #fff; font-size: 11px; display: grid; place-items: center; font-weight: 900; }
+  .field.invalid .err { display: flex; }
+  .field.invalid .help-text { display: none; }
+  .field.invalid input, .field.invalid select { border-color: var(--error); background: var(--error-soft); }
+  .field.invalid .prefix { border-color: var(--error); background: #ffe3e3; }
+  .suggest { display: none; font-size: 13.5px; margin-top: 6px; color: var(--teal); }
+  .suggest.show { display: block; }
+
+  .toggle-card {
+    display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 16px; border: 2px solid var(--line);
+    cursor: pointer; margin: 4px 0 22px; transition: border-color .2s, background .2s; user-select: none;
+  }
+  .toggle-card:hover { border-color: #cfd5de; }
+  .toggle-card:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+  .toggle-card .txt { flex: 1; }
+  .toggle-card .txt strong { display: block; font-size: 15px; }
+  .toggle-card .txt span { font-size: 13.5px; color: var(--muted); }
+  .switch { position: relative; width: 48px; height: 28px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .switch .track { position: absolute; inset: 0; border-radius: 28px; background: #cfd5de; transition: background .2s; pointer-events: none; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .25s var(--ease); }
+  .switch input:checked + .track { background: var(--green); }
+  .switch input:checked + .track::after { transform: translateX(20px); }
+  .switch input:focus-visible + .track { outline: 3px solid rgba(87,209,99,.5); outline-offset: 3px; }
+  .mini-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 10px; cursor: pointer; }
+  .mini-check input { width: 18px; height: 18px; accent-color: var(--green-dark); margin: 0; }
+  .collapsible { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .35s var(--ease), opacity .3s; }
+  .collapsible > div { overflow: hidden; }
+  .collapsible.closed { grid-template-rows: 0fr; opacity: 0; }
+  .section-label { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* Review */
+  .review { display: grid; gap: 14px; }
+  .review-card { border: 2px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .review-card header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .review-card h4 { margin: 0; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .review-card h4 .ic { width: 28px; height: 28px; border-radius: 8px; background: var(--green-soft); color: var(--green-dark); display: grid; place-items: center; }
+  .review-card h4 .ic svg { width: 16px; height: 16px; }
+  .review-card .edit { all: unset; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--green-dark); padding: 4px 10px; border-radius: var(--pill); }
+  .review-card .edit:hover { background: var(--green-soft); }
+  .review-card .edit:focus-visible { outline: 3px solid rgba(87,209,99,.5); }
+  .review-card dl { display: grid; grid-template-columns: 190px 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
+  .review-card dt { color: var(--muted); }
+  .review-card dd { margin: 0; font-weight: 700; word-break: break-word; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; font-size: 14.5px; color: #475467; cursor: pointer; }
+  .consent input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--green-dark); cursor: pointer; }
+  .consent-field.invalid .consent { color: var(--error); }
+  .form-alert { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--error-soft); color: #b42318; font-size: 14.5px; font-weight: 600; }
+  .form-alert.show { display: block; }
+  .form-alert a { color: inherit; font-weight: 900; }
+
+  .actions { margin-top: auto; padding-top: 26px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
+  .actions .spacer { flex: 1; }
+  .actions .save-note { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .actions .save-note svg { width: 14px; height: 14px; color: var(--green-dark); }
+  .kbd { font-size: 12px; color: var(--muted); }
+  .kbd kbd { font: inherit; font-weight: 800; background: var(--field); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; display: none; }
+  .btn.loading .spinner { display: inline-block; }
+  .btn.loading .arrow { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Success */
+  .success { display: none; text-align: center; padding: 10px 0; animation: in .45s var(--ease); }
+  .success.show { display: block; }
+  .success .badge { width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%; background: var(--green); display: grid; place-items: center; box-shadow: 0 0 0 12px var(--green-soft); }
+  .success .badge svg { width: 42px; height: 42px; color: #fff; }
+  .success h3 { font-size: 30px; font-weight: 900; margin: 6px 0 8px; }
+  .success p { color: var(--muted); max-width: 480px; margin: 0 auto; }
+  .chat {
+    max-width: 440px; margin: 26px auto; text-align: left; border-radius: 18px; padding: 18px; position: relative;
+    background: #efeae2; background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 14px 14px;
+  }
+  .msg { background: #fff; border-radius: 0 12px 12px 12px; padding: 10px 12px 18px; font-size: 14.5px; position: relative; box-shadow: 0 1px 1px rgba(0,0,0,.08); max-width: 88%; }
+  .msg + .msg { margin-top: 8px; }
+  .msg.me { background: #d9fdd3; border-radius: 12px 0 12px 12px; margin-left: auto; }
+  .msg .time { position: absolute; right: 10px; bottom: 4px; font-size: 11px; color: #667781; }
+  .msg .who { display: block; font-weight: 800; color: var(--teal); font-size: 13px; margin-bottom: 2px; }
+  .success .row-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- Below the fold ---------- */
+  .next-steps { max-width: 1080px; margin: 0 auto; padding: 8px 20px 72px; }
+  .next-steps h2 { text-align: center; font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin: 0 0 8px; }
+  .next-steps .sub { text-align: center; color: var(--muted); margin: 0 0 34px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border-radius: var(--radius); padding: 26px; border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: var(--brand-stripe); opacity: .85; }
+  .card .n { width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 18px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; font-weight: 900; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  footer.site { background: var(--navy); color: rgba(255,255,255,.85); text-align: center; padding: 48px 24px 28px; font-size: 14.5px; }
+  footer.site img { height: 64px; margin-bottom: 18px; }
+  footer.site a { color: #fff; text-decoration: none; }
+  footer.site a:hover { color: var(--green); }
+  footer.site .contact { display: flex; gap: 8px 26px; justify-content: center; flex-wrap: wrap; margin: 12px 0 22px; font-weight: 700; }
+  footer.site .fine { font-size: 12.5px; color: rgba(255,255,255,.55); }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    aside.rail { display: none; }
+    .mobile-progress { display: block; margin-bottom: 22px; }
+    .mobile-progress .meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .mobile-progress .meta b { color: var(--ink); }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .nav img { height: 42px; }
+    .nav .btn { padding: 10px 16px; font-size: 14px; }
+    .nav .btn .long { display: none; }
+    .hero { padding: 48px 20px 170px; }
+    .hero p.lead { font-size: 17px; }
+    .panel { padding: 26px 20px 22px; }
+    .grid { grid-template-columns: 1fr; }
+    .col-2 { grid-column: auto; }
+    .step h3 { font-size: 24px; }
+    .review-card dl { grid-template-columns: 1fr; gap: 0; }
+    .review-card dd { margin-bottom: 8px; }
+    .actions { flex-wrap: wrap; }
+    .actions .save-note, .kbd { display: none; }
+    .actions .btn-green, .actions .btn-navy { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
 </style>
 </head>
 <body>
 
+<header class="site">
+  <div class="nav">
+    <a href="https://themessengernetwork.co.za/" aria-label="The Messenger Network home"><img src="assets/TMN_Logo_BT_comp.png" alt="The Messenger Network" width="110" height="52"></a>
+    <a class="btn btn-outline" href="https://wa.me/27611558471?text=Hi%20TMN%2C%20I%20need%20help%20with%20my%20billing%20registration" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>
+      <span>Need help?<span class="long"> Chat on WhatsApp</span></span>
+    </a>
+  </div>
+</header>
+
 <section class="hero">
+  <img class="net a" src="assets/TMN-Logo-Orange.svg" alt="">
+  <img class="net b" src="assets/TMN-Logo-Orange.svg" alt="">
   <div class="hero-inner">
-    <div>
-      <span class="eyebrow">WhatsApp Business Platform</span>
-      <h1>Register your business for WATI billing</h1>
-      <p>Tell us who to bill and which plan you need. We'll set up your account and send your first invoice within one business day.</p>
-      <ul class="benefits">
-        <li>Billed locally in South African Rand (ZAR), VAT included</li>
-        <li>Pay by EFT, debit order or card</li>
-        <li>Monthly or annual plans, upgrade any time</li>
-        <li>Local onboarding and support from our team</li>
-      </ul>
-    </div>
-
-    <div class="card" id="card">
-      <div id="formWrap">
-        <h2>Billing registration</h2>
-        <p class="sub">Takes about 3 minutes. Fields marked optional can be left blank.</p>
-        <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
-        <div class="step-label" id="stepLabel">Step 1 of 3 · Company details</div>
-        <div class="form-error" id="formError" role="alert"></div>
-
-        <form id="regForm" novalidate>
-          <!-- Step 1 -->
-          <fieldset class="active" data-step="1" data-title="Company details">
-            <legend>Company details</legend>
-            <div class="field">
-              <label for="companyName">Registered company name</label>
-              <input id="companyName" name="companyName" required autocomplete="organization">
-              <div class="err">Enter your registered company name.</div>
-            </div>
-            <div class="field">
-              <label for="tradingName">Trading name <span class="opt">(optional)</span></label>
-              <input id="tradingName" name="tradingName">
-            </div>
-            <div class="row">
-              <div class="field">
-                <label for="regNumber">Company reg. number</label>
-                <input id="regNumber" name="regNumber" required placeholder="2020/123456/07" pattern="^\d{4}/\d{6}/\d{2}$">
-                <div class="err">Use the format YYYY/NNNNNN/NN.</div>
-              </div>
-              <div class="field">
-                <label for="vatNumber">VAT number <span class="opt">(optional)</span></label>
-                <input id="vatNumber" name="vatNumber" inputmode="numeric" placeholder="4123456789" pattern="^4\d{9}$">
-                <div class="err">SA VAT numbers are 10 digits and start with 4.</div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="address">Billing address</label>
-              <textarea id="address" name="address" rows="2" required autocomplete="street-address"></textarea>
-              <div class="err">Enter your billing address.</div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <label for="city">City</label>
-                <input id="city" name="city" required autocomplete="address-level2">
-                <div class="err">Enter a city.</div>
-              </div>
-              <div class="field">
-                <label for="postalCode">Postal code</label>
-                <input id="postalCode" name="postalCode" required inputmode="numeric" pattern="^\d{4}$" autocomplete="postal-code">
-                <div class="err">Enter a 4-digit postal code.</div>
-              </div>
-            </div>
-          </fieldset>
-
-          <!-- Step 2 -->
-          <fieldset data-step="2" data-title="Billing contact">
-            <legend>Billing contact</legend>
-            <div class="row">
-              <div class="field">
-                <label for="firstName">First name</label>
-                <input id="firstName" name="firstName" required autocomplete="given-name">
-                <div class="err">Enter a first name.</div>
-              </div>
-              <div class="field">
-                <label for="lastName">Last name</label>
-                <input id="lastName" name="lastName" required autocomplete="family-name">
-                <div class="err">Enter a last name.</div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="email">Invoice email</label>
-              <input id="email" name="email" type="email" required autocomplete="email">
-              <div class="err">Enter a valid email address.</div>
-              <div class="hint">Invoices and statements are sent here.</div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <label for="phone">Contact number</label>
-                <input id="phone" name="phone" type="tel" required placeholder="+27 82 123 4567" autocomplete="tel">
-                <div class="err">Enter a valid phone number.</div>
-              </div>
-              <div class="field">
-                <label for="whatsappNumber">WhatsApp number to connect</label>
-                <input id="whatsappNumber" name="whatsappNumber" type="tel" required placeholder="+27 82 123 4567">
-                <div class="err">Enter the number you'll use on WhatsApp.</div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="poNumber">Purchase order number <span class="opt">(optional)</span></label>
-              <input id="poNumber" name="poNumber">
-            </div>
-          </fieldset>
-
-          <!-- Step 3 -->
-          <fieldset data-step="3" data-title="Plan & payment">
-            <legend>Plan & payment</legend>
-            <div class="field" id="planField">
-              <label>Plan</label>
-              <div class="plans">
-                <div class="plan"><input type="radio" name="plan" id="planGrowth" value="Growth" required><label for="planGrowth">Growth<small>Small teams getting started</small></label></div>
-                <div class="plan"><input type="radio" name="plan" id="planPro" value="Pro"><label for="planPro">Pro<small>Automation & integrations</small></label></div>
-                <div class="plan"><input type="radio" name="plan" id="planBusiness" value="Business"><label for="planBusiness">Business<small>Larger teams, advanced controls</small></label></div>
-              </div>
-              <div class="err">Choose a plan.</div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <label for="cycle">Billing cycle</label>
-                <select id="cycle" name="cycle" required>
-                  <option value="">Select…</option>
-                  <option>Monthly</option>
-                  <option>Annual</option>
-                </select>
-                <div class="err">Choose a billing cycle.</div>
-              </div>
-              <div class="field">
-                <label for="paymentMethod">Payment method</label>
-                <select id="paymentMethod" name="paymentMethod" required>
-                  <option value="">Select…</option>
-                  <option>EFT</option>
-                  <option>Debit order</option>
-                  <option>Credit card</option>
-                </select>
-                <div class="err">Choose a payment method.</div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="notes">Anything else we should know? <span class="opt">(optional)</span></label>
-              <textarea id="notes" name="notes" rows="2"></textarea>
-            </div>
-            <div class="field check">
-              <input type="checkbox" id="terms" name="terms" required>
-              <label for="terms">I confirm I'm authorised to register this business and accept the terms of service. My details will be processed in line with POPIA.</label>
-            </div>
-            <div class="field" id="termsErr"><div class="err">Please accept to continue.</div></div>
-          </fieldset>
-
-          <!-- Honeypot for bots -->
-          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-
-          <div class="actions">
-            <button type="button" class="ghost" id="backBtn" hidden>Back</button>
-            <button type="submit" class="primary" id="nextBtn">Continue</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="success" id="success" role="status">
-        <div class="tick">✓</div>
-        <h2>You're registered</h2>
-        <p class="sub">Thanks, <span id="successName"></span>. We've received your details and will email your account setup and first invoice to <strong id="successEmail"></strong>.</p>
-      </div>
+    <span class="eyebrow"><span class="dot"></span> Account &amp; Billing Registration</span>
+    <h1>Welcome to The Messenger Network. <span class="grad">Let's get you set up.</span></h1>
+    <p class="lead">Share your business details below so our team can prepare your profile and generate your invoice. It takes about 2 minutes.</p>
+    <div class="chips">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> About 2 minutes</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Progress saves automatically</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> POPIA compliant</span>
     </div>
   </div>
 </section>
 
-<main>
-  <div class="info">
-    <div><h3>1. Register</h3><p>Fill in your company and billing details on this page.</p></div>
-    <div><h3>2. We set you up</h3><p>Our team verifies your details and activates your WATI account.</p></div>
-    <div><h3>3. Start messaging</h3><p>Connect your WhatsApp number and start talking to customers.</p></div>
+<main id="register">
+  <div class="shell">
+    <aside class="rail" aria-label="Form progress">
+      <h2>Your progress</h2>
+      <ol class="stepper" id="stepper"></ol>
+      <div class="help">
+        <strong>Stuck on something?</strong>
+        Our team is a WhatsApp away and happy to help.
+        <br><a href="https://wa.me/27611558471?text=Hi%20TMN%2C%20I%20need%20help%20with%20my%20billing%20registration" target="_blank" rel="noopener">Chat to an expert
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="secure">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        Your details are only used to set up your account and invoices, in line with POPIA.
+      </div>
+    </aside>
+
+    <div class="panel">
+      <div class="mobile-progress" aria-hidden="true">
+        <div class="meta"><span id="mpLabel">Step 1 of 4</span><b id="mpTitle">Company</b></div>
+        <div class="progress-track"><div class="progress-fill" id="mpFill"></div></div>
+      </div>
+
+      <div class="restore" id="restoreBar" role="status">
+        <span>👋 Welcome back! We restored the details you entered earlier.</span>
+        <button type="button" class="linkbtn" id="startOver">Start over</button>
+      </div>
+
+      <form id="regForm" novalidate autocomplete="on">
+        <!-- STEP 1 -->
+        <section class="step active" data-title="Company" data-desc="Name & VAT details">
+          <p class="step-kicker">Step 1 of 4</p>
+          <h3>Tell us about your business</h3>
+          <p class="intro">This is exactly how your company will appear on your invoices.</p>
+
+          <div class="field" data-for="companyName">
+            <label class="lbl" for="companyName">Company name to appear on your invoice</label>
+            <div class="control"><input type="text" id="companyName" name="companyName" required autocomplete="organization" placeholder="e.g. Acme Trading (Pty) Ltd"><span class="ok-mark"></span></div>
+            <div class="help-text">Use your registered company name.</div>
+            <div class="err">Please enter your company name.</div>
+          </div>
+
+          <div class="field" data-for="vatNumber">
+            <label class="lbl" for="vatNumber">Company VAT number</label>
+            <div class="control"><input type="text" id="vatNumber" name="vatNumber" inputmode="numeric" maxlength="10" required placeholder="4XXXXXXXXX"><span class="ok-mark"></span></div>
+            <label class="mini-check"><input type="checkbox" id="notVat" name="notVat"> My business isn't VAT registered</label>
+            <div class="err">South African VAT numbers are 10 digits starting with 4.</div>
+          </div>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="step" data-title="Contacts" data-desc="Main & accounts contact">
+          <p class="step-kicker">Step 2 of 4</p>
+          <h3>Who should we talk to?</h3>
+          <p class="intro">Your main contact hears from us about your account. Your accounts contact receives invoices.</p>
+
+          <div class="section-label">Main contact</div>
+          <div class="grid">
+            <div class="field col-2" data-for="mainName">
+              <label class="lbl" for="mainName">Name &amp; surname</label>
+              <div class="control"><input type="text" id="mainName" name="mainName" required autocomplete="name" placeholder="e.g. Thandi Mokoena"><span class="ok-mark"></span></div>
+              <div class="err">Please enter your main contact's name and surname.</div>
+            </div>
+            <div class="field" data-for="mainEmail">
+              <label class="lbl" for="mainEmail">Email</label>
+              <div class="control"><input type="email" id="mainEmail" name="mainEmail" required autocomplete="email" placeholder="name@company.co.za"><span class="ok-mark"></span></div>
+              <div class="suggest" aria-live="polite"></div>
+              <div class="err">Please enter a valid email address.</div>
+            </div>
+            <div class="field" data-for="mainMobile">
+              <label class="lbl" for="mainMobile">Mobile number</label>
+              <div class="control"><span class="prefix">🇿🇦 +27</span><input type="tel" id="mainMobile" name="mainMobile" required autocomplete="tel-national" placeholder="82 123 4567" data-phone><span class="ok-mark"></span></div>
+              <div class="err">Please enter a valid South African mobile number.</div>
+            </div>
+          </div>
+
+          <div class="section-label">Accounts contact</div>
+          <label class="toggle-card" for="sameAsMain">
+            <div class="txt"><strong>Same as main contact</strong><span>Send invoices to the person above</span></div>
+            <span class="switch"><input type="checkbox" id="sameAsMain" name="sameAsMain"><span class="track"></span></span>
+          </label>
+          <div class="collapsible" id="accountsWrap">
+            <div>
+              <div class="grid">
+                <div class="field col-2" data-for="accName">
+                  <label class="lbl" for="accName">Name &amp; surname</label>
+                  <div class="control"><input type="text" id="accName" name="accName" required placeholder="e.g. Pieter van der Merwe"><span class="ok-mark"></span></div>
+                  <div class="err">Please enter your accounts contact's name and surname.</div>
+                </div>
+                <div class="field" data-for="accEmail">
+                  <label class="lbl" for="accEmail">Accounts email</label>
+                  <div class="control"><input type="email" id="accEmail" name="accEmail" required placeholder="accounts@company.co.za"><span class="ok-mark"></span></div>
+                  <div class="suggest" aria-live="polite"></div>
+                  <div class="help-text">Invoices and statements go here.</div>
+                  <div class="err">Please enter a valid email address.</div>
+                </div>
+                <div class="field" data-for="accPhone">
+                  <label class="lbl" for="accPhone">Accounts phone number</label>
+                  <div class="control"><span class="prefix">🇿🇦 +27</span><input type="tel" id="accPhone" name="accPhone" required placeholder="11 123 4567" data-phone data-landline><span class="ok-mark"></span></div>
+                  <div class="err">Please enter a valid South African phone number.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="step" data-title="Invoice address" data-desc="Where invoices are addressed">
+          <p class="step-kicker">Step 3 of 4</p>
+          <h3>Where should we address invoices?</h3>
+          <p class="intro">Use the physical address you'd like on your invoices.</p>
+          <div class="grid">
+            <div class="field col-2" data-for="street">
+              <label class="lbl" for="street">Street address</label>
+              <div class="control"><input type="text" id="street" name="street" required autocomplete="address-line1" placeholder="e.g. 12 Atlas Road"><span class="ok-mark"></span></div>
+              <div class="err">Please enter your street address.</div>
+            </div>
+            <div class="field col-2" data-for="street2">
+              <label class="lbl" for="street2">Street address line 2 <span class="opt">Optional</span></label>
+              <div class="control"><input type="text" id="street2" name="street2" autocomplete="address-line2" placeholder="Building, floor, suite, unit or office park"></div>
+            </div>
+            <div class="field" data-for="city">
+              <label class="lbl" for="city">City</label>
+              <div class="control"><input type="text" id="city" name="city" required autocomplete="address-level2" placeholder="e.g. Boksburg"><span class="ok-mark"></span></div>
+              <div class="err">Please enter your city.</div>
+            </div>
+            <div class="field" data-for="province">
+              <label class="lbl" for="province">Province</label>
+              <div class="control">
+                <select id="province" name="province" required autocomplete="address-level1">
+                  <option value="" disabled selected>Select a province</option>
+                  <option>Eastern Cape</option><option>Free State</option><option>Gauteng</option>
+                  <option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option>
+                  <option>North West</option><option>Northern Cape</option><option>Western Cape</option>
+                </select>
+              </div>
+              <div class="err">Please choose a province.</div>
+            </div>
+            <div class="field" data-for="postalCode">
+              <label class="lbl" for="postalCode">Postal code</label>
+              <div class="control"><input type="text" id="postalCode" name="postalCode" required inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 1459"><span class="ok-mark"></span></div>
+              <div class="err">Postal codes are 4 digits.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="step" data-title="Review &amp; submit" data-desc="Check everything looks right">
+          <p class="step-kicker">Step 4 of 4</p>
+          <h3>Does everything look right?</h3>
+          <p class="intro">Have a quick look before you submit. You can edit any section.</p>
+          <div class="review" id="review"></div>
+          <div class="field consent-field" data-for="consent">
+            <label class="consent"><input type="checkbox" id="consent" name="consent" required>
+              <span>I confirm these details are correct and that I'm authorised to register this business. I agree that The Messenger Network may process this information to set up my account and invoices, in line with POPIA.</span></label>
+            <div class="err">Please confirm to submit your registration.</div>
+          </div>
+          <div class="form-alert" id="formAlert" role="alert"></div>
+        </section>
+
+        <!-- Spam trap -->
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="actions" id="actions">
+          <button type="button" class="btn btn-ghost" id="backBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg> Back
+          </button>
+          <span class="save-note" id="saveNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Progress saved on this device</span>
+          <span class="spacer"></span>
+          <span class="kbd">or press <kbd>Enter ↵</kbd></span>
+          <button type="submit" class="btn btn-green" id="nextBtn">
+            <span class="label">Continue</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+
+      <div class="success" id="success" role="status" aria-live="polite" tabindex="-1">
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h3>You're all set! 🎉</h3>
+        <p>Thanks for registering <strong id="sCompany"></strong>. Our team is preparing your profile and invoice now.</p>
+        <div class="chat" aria-hidden="true">
+          <div class="msg me">Billing registration submitted ✅<span class="time" id="sTime1"></span></div>
+          <div class="msg"><span class="who">The Messenger Network</span>Thanks <span id="sName"></span>! 👋 We've got your details. Your invoice will be sent to <strong id="sEmail"></strong> shortly 😊<span class="time" id="sTime2"></span></div>
+        </div>
+        <div class="row-btns">
+          <a class="btn btn-green" href="https://wa.me/27611558471?text=Hi%20TMN%2C%20I%27ve%20just%20completed%20my%20billing%20registration" target="_blank" rel="noopener">Chat to us on WhatsApp</a>
+          <a class="btn btn-outline" href="https://themessengernetwork.co.za/">Back to website</a>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 
-<footer>Questions? Reply to your onboarding email or contact our support team.</footer>
+<section class="next-steps">
+  <h2>What happens next?</h2>
+  <p class="sub">So simple you can explain it in a WhatsApp chat. 💭</p>
+  <div class="cards">
+    <div class="card"><div class="n">1</div><h3>You register</h3><p>Share your company, contact and invoice details on this page.</p></div>
+    <div class="card"><div class="n">2</div><h3>We go to work</h3><p>Our team sets up your profile and sends your invoice to your accounts contact.</p></div>
+    <div class="card"><div class="n">3</div><h3>You're all set up</h3><p>From campaigns to support, your business is ready to speak WhatsApp.</p></div>
+  </div>
+</section>
+
+<footer class="site">
+  <img src="assets/TMN_Logo_WT-comp.png" alt="The Messenger Network" width="135" height="64">
+  <div>Block E, 2nd Floor Clearwater Corporate Office Park North, Cnr Atlas Rd &amp; Merlin Dr, Parkhaven, Boksburg, 1459</div>
+  <div class="contact">
+    <a href="tel:+27104465788">+27 10 446 5788</a>
+    <a href="mailto:info@themessengernetwork.co.za">info@themessengernetwork.co.za</a>
+    <a href="https://wa.me/27611558471" target="_blank" rel="noopener">WhatsApp us</a>
+  </div>
+  <div class="fine">© <span id="yr"></span> The Messenger Network. All rights reserved.</div>
+</footer>
 
 <script>
-  // Set this to your webhook (e.g. Pabbly Connect, Zapier, Make, or your own API).
-  // While empty, the form runs in demo mode and logs the submission to the console.
-  const SUBMIT_URL = "";
+/* =========================================================
+   CONFIG
+   SUBMIT_URL: where submissions are POSTed as JSON.
+   Point it at a Pabbly Connect / Make / Zapier webhook (or your
+   own endpoint) that creates the item on the monday.com board.
+   Leave empty for demo mode (payload is logged to the console).
+   ========================================================= */
+const SUBMIT_URL = "";
+const DRAFT_KEY = "tmn-billing-registration-draft";
 
-  const form = document.getElementById("regForm");
-  const steps = [...form.querySelectorAll("fieldset")];
-  const bars = [...document.querySelectorAll(".steps span")];
-  const nextBtn = document.getElementById("nextBtn");
-  const backBtn = document.getElementById("backBtn");
-  const stepLabel = document.getElementById("stepLabel");
-  const formError = document.getElementById("formError");
-  let current = 0;
+/* Field -> monday.com column ID on the original board, so the
+   webhook can map values one-to-one. */
+const MONDAY_COLUMNS = {
+  companyName: "short_text8esnfa4s",
+  vatNumber:   "short_text79ilt0la",
+  mainName:    "short_texte2bxsy01",
+  mainEmail:   "emailkmedday1",
+  mainMobile:  "phonevtkrene0",
+  accName:     "short_textzhnawys6",
+  accEmail:    "emailv7vewjj8",
+  accPhone:    "phone2xi525j2",
+  street:      "short_textgs8ndtla",
+  street2:     "short_text3phlf3mq",
+  city:        "short_text85y0qhlo",
+  province:    "short_textqhtvk8on",
+  postalCode:  "short_textuf1mxkqk"
+};
 
-  function phoneOk(v) { return v.replace(/[\s()-]/g, "").match(/^(\+?27|0)\d{9}$|^\+\d{8,15}$/); }
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const form = $("#regForm");
+const steps = $$(".step", form);
+const nextBtn = $("#nextBtn"), backBtn = $("#backBtn");
+const sameAsMain = $("#sameAsMain"), notVat = $("#notVat");
+let current = 0, maxReached = 0;
 
-  function validateField(el) {
-    const wrap = el.closest(".field");
-    let ok = el.checkValidity();
-    if (ok && el.type === "tel" && el.value) ok = !!phoneOk(el.value);
-    if (ok && el.required && !el.value.trim() && el.type !== "checkbox" && el.type !== "radio") ok = false;
-    if (wrap) wrap.classList.toggle("invalid", !ok);
-    return ok;
-  }
+$("#yr").textContent = new Date().getFullYear();
 
-  function validateStep(i) {
-    const fs = steps[i];
-    let ok = true, first = null;
-    fs.querySelectorAll("input:not([type=radio]):not([type=checkbox]), select, textarea").forEach(el => {
-      if (!validateField(el)) { ok = false; first = first || el; }
-    });
-    const radios = fs.querySelectorAll("input[type=radio]");
-    if (radios.length) {
-      const picked = [...radios].some(r => r.checked);
-      document.getElementById("planField").classList.toggle("invalid", !picked);
-      if (!picked) { ok = false; first = first || radios[0]; }
-    }
-    const terms = fs.querySelector("#terms");
-    if (terms) {
-      document.getElementById("termsErr").classList.toggle("invalid", !terms.checked);
-      if (!terms.checked) { ok = false; first = first || terms; }
-    }
-    if (first) first.focus();
-    return ok;
-  }
+/* ---------- Validation rules ---------- */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function digits(v) { return (v || "").replace(/\D/g, ""); }
+function saNational(v) {
+  // Accepts 082 123 4567, 82 123 4567, +27 82..., 0027 82...
+  let d = digits(v);
+  if (d.startsWith("0027")) d = d.slice(4);
+  else if (d.startsWith("27") && d.length === 11) d = d.slice(2);
+  else if (d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+function phoneValid(el) {
+  const n = saNational(el.value);
+  if (n.length !== 9) return false;
+  return el.hasAttribute("data-landline") ? /^[1-8]/.test(n) : /^[6-8]/.test(n);
+}
+function formatPhone(n) { return n.length === 9 ? `${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5)}` : n; }
+function e164(v) { const n = saNational(v); return n ? "+27" + n : ""; }
 
-  function show(i) {
-    steps.forEach((fs, j) => fs.classList.toggle("active", j === i));
-    bars.forEach((b, j) => b.classList.toggle("on", j <= i));
-    stepLabel.textContent = `Step ${i + 1} of ${steps.length} · ${steps[i].dataset.title}`;
-    backBtn.hidden = i === 0;
-    nextBtn.textContent = i === steps.length - 1 ? "Submit registration" : "Continue";
-    formError.style.display = "none";
-    current = i;
-  }
-
-  form.addEventListener("input", e => {
-    const wrap = e.target.closest(".field");
-    if (wrap && wrap.classList.contains("invalid")) validateField(e.target);
+function isActive(el) {
+  if (el.disabled) return false;
+  if (sameAsMain.checked && el.closest("#accountsWrap")) return false;
+  return true;
+}
+function check(el) {
+  if (!isActive(el)) return true;
+  const v = el.type === "checkbox" ? el.checked : el.value.trim();
+  if (el.type === "checkbox") return !el.required || v;
+  if (!el.required && !v) return true;
+  if (!v) return false;
+  if (el.id === "vatNumber") return /^4\d{9}$/.test(digits(v));
+  if (el.id === "postalCode") return /^\d{4}$/.test(v);
+  if (el.type === "email") return EMAIL_RE.test(v);
+  if (el.hasAttribute("data-phone")) return phoneValid(el);
+  if (el.id === "mainName" || el.id === "accName") return v.split(/\s+/).filter(Boolean).length >= 2;
+  return true;
+}
+function paint(el, showError) {
+  const f = el.closest(".field"); if (!f) return true;
+  const ok = check(el);
+  const hasVal = el.type === "checkbox" ? el.checked : !!el.value.trim();
+  f.classList.toggle("valid", ok && hasVal && el.type !== "checkbox" && el.tagName !== "SELECT");
+  if (showError || f.classList.contains("invalid")) f.classList.toggle("invalid", !ok);
+  el.setAttribute("aria-invalid", ok ? "false" : "true");
+  return ok;
+}
+function validateStep(i) {
+  let first = null;
+  $$("input:not([type=hidden]):not([name=website]), select", steps[i]).forEach(el => {
+    if (el.id === "notVat" || el.id === "sameAsMain") return;
+    if (!paint(el, true) && !first) first = el;
   });
-  form.addEventListener("change", e => {
-    if (e.target.name === "plan") document.getElementById("planField").classList.remove("invalid");
-    if (e.target.id === "terms") document.getElementById("termsErr").classList.toggle("invalid", !e.target.checked);
-  });
+  if (first) { first.focus({ preventScroll: true }); first.closest(".field").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  return !first;
+}
 
-  backBtn.addEventListener("click", () => show(current - 1));
+/* Error messages are tied to inputs for screen readers */
+$$(".field").forEach((f, i) => {
+  const el = $("input, select", f), err = $(".err", f), help = $(".help-text", f);
+  if (!el) return;
+  const ids = [];
+  if (help) { help.id = help.id || "h" + i; ids.push(help.id); }
+  if (err) { err.id = err.id || "e" + i; ids.push(err.id); }
+  el.setAttribute("aria-describedby", ids.join(" "));
+});
 
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!validateStep(current)) return;
-    if (current < steps.length - 1) { show(current + 1); return; }
+/* ---------- Email typo suggestions ---------- */
+const DOMAINS = ["gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com", "mweb.co.za", "telkomsa.net", "vodamail.co.za", "webmail.co.za", "live.com"];
+function lev(a, b) {
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+function suggestEmail(el) {
+  const box = $(".suggest", el.closest(".field"));
+  const [user, dom] = el.value.trim().toLowerCase().split("@");
+  box.classList.remove("show");
+  if (!user || !dom || DOMAINS.includes(dom)) return;
+  const best = DOMAINS.map(d => [d, lev(dom, d)]).sort((a, b) => a[1] - b[1])[0];
+  if (best[1] > 0 && best[1] <= 2) {
+    const fixed = `${user}@${best[0]}`;
+    box.innerHTML = `Did you mean <button type="button" class="linkbtn">${fixed}</button>?`;
+    box.classList.add("show");
+    $("button", box).onclick = () => { el.value = fixed; box.classList.remove("show"); paint(el); saveDraft(); };
+  }
+}
 
-    const data = Object.fromEntries(new FormData(form));
-    if (data.website) return; // bot
-    delete data.website;
-    data.terms = true;
-    data.submittedAt = new Date().toISOString();
+/* ---------- Input behaviour ---------- */
+form.addEventListener("input", e => {
+  const el = e.target;
+  if (el.id === "vatNumber" || el.id === "postalCode") el.value = digits(el.value);
+  if (el.matches("input:not([type=checkbox]), select")) paint(el);
+  if (sameAsMain.checked && ["mainName", "mainEmail", "mainMobile"].includes(el.id)) syncAccounts();
+  saveDraft();
+});
+form.addEventListener("change", e => {
+  if (e.target.tagName === "SELECT") paint(e.target);
+  if (e.target.id === "consent") paint(e.target);
+  saveDraft();
+});
+$$("input[type=email]").forEach(el => el.addEventListener("blur", () => { if (el.value) { paint(el, true); suggestEmail(el); } }));
+$$("input[data-phone]").forEach(el => el.addEventListener("blur", () => {
+  if (!el.value) return;
+  const n = saNational(el.value);
+  if (n.length === 9) el.value = formatPhone(n);
+  paint(el, true);
+}));
+$$("input[type=text]").forEach(el => el.addEventListener("blur", () => { if (el.value) paint(el, true); }));
 
-    nextBtn.disabled = true;
-    nextBtn.textContent = "Submitting…";
+notVat.addEventListener("change", () => {
+  const vat = $("#vatNumber");
+  vat.disabled = notVat.checked;
+  if (notVat.checked) { vat.value = ""; vat.placeholder = "Not VAT registered"; vat.closest(".field").classList.remove("invalid", "valid"); }
+  else { vat.placeholder = "4XXXXXXXXX"; vat.focus(); }
+});
+
+function syncAccounts() {
+  $("#accName").value = $("#mainName").value;
+  $("#accEmail").value = $("#mainEmail").value;
+  $("#accPhone").value = $("#mainMobile").value;
+}
+function applySame() {
+  const on = sameAsMain.checked;
+  $("#accountsWrap").classList.toggle("closed", on);
+  $$("#accountsWrap input").forEach(i => { i.tabIndex = on ? -1 : 0; if (on) i.closest(".field").classList.remove("invalid"); });
+  if (on) syncAccounts();
+}
+sameAsMain.addEventListener("change", () => {
+  if (!sameAsMain.checked) { ["accName", "accEmail", "accPhone"].forEach(id => { $("#" + id).value = ""; $("#" + id).closest(".field").classList.remove("valid"); }); }
+  applySame();
+  if (!sameAsMain.checked) $("#accName").focus();
+});
+
+/* ---------- Steps ---------- */
+const ICONS = {
+  Company: '<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>',
+  Contacts: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  "Invoice address": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'
+};
+function renderStepper() {
+  $("#stepper").innerHTML = steps.map((s, i) => {
+    const state = i < current || (i <= maxReached && i !== current && i < maxReached) ? "done" : i === current ? "current" : "upcoming";
+    const canJump = i <= maxReached && i !== current;
+    const inner = `<span class="bubble"><span>${i + 1}</span></span><span><div class="t">${s.dataset.title}</div><div class="d">${s.dataset.desc}</div></span>`;
+    return `<li class="${state}"${i === current ? ' aria-current="step"' : ""}>${canJump ? `<button type="button" class="jump" data-go="${i}">${inner}</button>` : inner}</li>`;
+  }).join("");
+  $$("#stepper [data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+}
+function go(i, focus = true) {
+  // Only allow jumping forward if every step before it is valid
+  if (i > current) for (let k = current; k < i; k++) if (!validateStep(k)) { go(k); return; }
+  current = i; maxReached = Math.max(maxReached, i);
+  steps.forEach((s, k) => s.classList.toggle("active", k === i));
+  backBtn.hidden = i === 0;
+  const last = i === steps.length - 1;
+  $(".label", nextBtn).textContent = last ? "Submit registration" : "Continue";
+  nextBtn.classList.toggle("btn-navy", last); nextBtn.classList.toggle("btn-green", !last);
+  $("#mpLabel").textContent = `Step ${i + 1} of ${steps.length}`;
+  $("#mpTitle").textContent = steps[i].dataset.title.replace("&amp;", "&");
+  $("#mpFill").style.width = `${((i + 1) / steps.length) * 100}%`;
+  if (last) renderReview();
+  renderStepper();
+  if (focus) {
+    const shell = $(".shell").getBoundingClientRect();
+    if (shell.top < 0 || shell.top > innerHeight * .5) $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = $("input:not([disabled]):not([type=checkbox]), select", steps[i]);
+    setTimeout(() => (target || steps[i].querySelector("h3")).focus({ preventScroll: true }), 50);
+  }
+  saveDraft();
+}
+backBtn.onclick = () => go(current - 1);
+
+/* ---------- Review ---------- */
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function data() {
+  const v = id => $("#" + id).value.trim();
+  const same = sameAsMain.checked;
+  return {
+    companyName: v("companyName"),
+    vatNumber: notVat.checked ? "Not VAT registered" : digits(v("vatNumber")),
+    mainName: v("mainName"),
+    mainEmail: v("mainEmail").toLowerCase(),
+    mainMobile: e164(v("mainMobile")),
+    accName: same ? v("mainName") : v("accName"),
+    accEmail: (same ? v("mainEmail") : v("accEmail")).toLowerCase(),
+    accPhone: e164(same ? v("mainMobile") : v("accPhone")),
+    street: v("street"),
+    street2: v("street2"),
+    city: v("city"),
+    province: v("province"),
+    postalCode: v("postalCode")
+  };
+}
+function pretty(p) { const n = p.replace("+27", ""); return p ? `+27 ${formatPhone(n)}` : ""; }
+function renderReview() {
+  const d = data();
+  const card = (title, step, rows) => `
+    <div class="review-card"><header><h4><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[title]}</svg></span>${title}</h4>
+    <button type="button" class="edit" data-go="${step}" aria-label="Edit ${title}">Edit</button></header>
+    <dl>${rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>`;
+  $("#review").innerHTML =
+    card("Company", 0, [["Invoice name", d.companyName], ["VAT number", d.vatNumber]]) +
+    card("Contacts", 1, [["Main contact", d.mainName], ["Main email", d.mainEmail], ["Main mobile", pretty(d.mainMobile)],
+      ["Accounts contact", sameAsMain.checked ? `${d.accName} (same as main)` : d.accName], ["Accounts email", d.accEmail], ["Accounts phone", pretty(d.accPhone)]]) +
+    card("Invoice address", 2, [["Address", [d.street, d.street2].filter(Boolean).join(", ")], ["City", d.city], ["Province", d.province], ["Postal code", d.postalCode]]);
+  $$("#review [data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+}
+
+/* ---------- Draft autosave ---------- */
+let saveTimer;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
     try {
-      if (SUBMIT_URL) {
-        const res = await fetch(SUBMIT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error(`Server responded ${res.status}`);
-      } else {
-        console.info("Demo mode – submission payload:", data);
-        await new Promise(r => setTimeout(r, 600));
-      }
-      document.getElementById("successName").textContent = data.firstName;
-      document.getElementById("successEmail").textContent = data.email;
-      document.getElementById("formWrap").style.display = "none";
-      document.getElementById("success").style.display = "block";
-    } catch (err) {
-      formError.textContent = "Something went wrong sending your registration. Please try again.";
-      formError.style.display = "block";
-      nextBtn.disabled = false;
-      nextBtn.textContent = "Submit registration";
+      const fd = {};
+      $$("input, select", form).forEach(el => { if (el.name && el.name !== "website" && el.name !== "consent") fd[el.name] = el.type === "checkbox" ? el.checked : el.value; });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ fd, step: current, maxReached, at: Date.now() }));
+    } catch (_) {}
+  }, 250);
+}
+function loadDraft() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!raw || Date.now() - raw.at > 1000 * 60 * 60 * 24 * 30) return;
+    let any = false;
+    Object.entries(raw.fd).forEach(([k, v]) => {
+      const el = form.elements[k]; if (!el) return;
+      if (el.type === "checkbox") el.checked = v; else { el.value = v; if (v) any = true; }
+    });
+    if (!any) return;
+    notVat.dispatchEvent(new Event("change"));
+    applySame();
+    $$("input:not([type=checkbox]), select", form).forEach(el => { if (el.value) paint(el); });
+    maxReached = raw.maxReached || 0;
+    $("#restoreBar").classList.add("show");
+    go(Math.min(raw.step || 0, steps.length - 1), false);
+  } catch (_) {}
+}
+$("#startOver").onclick = () => {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  form.reset(); notVat.dispatchEvent(new Event("change")); applySame();
+  $$(".field").forEach(f => f.classList.remove("valid", "invalid"));
+  $("#restoreBar").classList.remove("show");
+  maxReached = 0; go(0);
+};
+
+/* ---------- Submit ---------- */
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validateStep(current)) return;
+  if (current < steps.length - 1) { go(current + 1); return; }
+  if (form.elements.website.value) return; // bot
+
+  const alertBox = $("#formAlert"); alertBox.classList.remove("show");
+  const d = data();
+  const payload = {
+    form: "Account & Billing Registration",
+    submittedAt: new Date().toISOString(),
+    itemName: d.companyName,
+    accountsSameAsMain: sameAsMain.checked,
+    vatRegistered: !notVat.checked,
+    fields: d,
+    mondayColumnValues: Object.fromEntries(Object.entries(MONDAY_COLUMNS).map(([k, col]) => [col, d[k]])),
+    consent: true
+  };
+
+  nextBtn.disabled = backBtn.disabled = true; nextBtn.classList.add("loading");
+  $(".label", nextBtn).textContent = "Submitting…";
+  try {
+    if (SUBMIT_URL) {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
+      const res = await fetch(SUBMIT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } else {
+      console.info("[Demo mode] No SUBMIT_URL set. Payload:", payload);
+      await new Promise(r => setTimeout(r, 900));
     }
-  });
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    showSuccess(d);
+  } catch (err) {
+    alertBox.innerHTML = `We couldn't send your registration just now. Please check your connection and try again, or <a href="https://wa.me/27611558471?text=Hi%20TMN%2C%20I%27m%20having%20trouble%20submitting%20my%20billing%20registration" target="_blank" rel="noopener">message us on WhatsApp</a>. Your details are saved.`;
+    alertBox.classList.add("show");
+    nextBtn.disabled = backBtn.disabled = false; nextBtn.classList.remove("loading");
+    $(".label", nextBtn).textContent = "Try again";
+  }
+});
+
+function showSuccess(d) {
+  const t = new Date().toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" });
+  $("#sCompany").textContent = d.companyName;
+  $("#sName").textContent = d.mainName.split(" ")[0];
+  $("#sEmail").textContent = d.accEmail;
+  $("#sTime1").textContent = t + " ✓✓"; $("#sTime2").textContent = t;
+  form.hidden = true; $(".mobile-progress").style.display = "none"; $("#restoreBar").classList.remove("show");
+  current = steps.length; maxReached = -1; renderStepper();
+  $$("#stepper li").forEach(li => { li.className = "done"; });
+  $("#success").classList.add("show"); $("#success").focus({ preventScroll: true });
+  $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Init ---------- */
+renderStepper();
+go(0, false);
+loadDraft();
 </script>
 </body>
 </html>
