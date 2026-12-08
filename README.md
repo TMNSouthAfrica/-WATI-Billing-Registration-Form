@@ -6,14 +6,12 @@ A single-page billing registration form that replaces the monday.com WorkForm. I
 - `index.html`: the whole page (HTML, CSS and JS, no build step)
 - `assets/`: TMN logos
 
-## Connecting submissions
-Set `SUBMIT_URL` at the top of the `<script>` in `index.html` to a webhook (Pabbly Connect, Make, Zapier or your own API). Each submission is POSTed as JSON:
+## Where submissions go
+Each completed registration is POSTed to the Pabbly Connect webhook set in `PABBLY_WEBHOOK_URL` (top of the `<script>` in `index.html`). It's sent as form fields (`application/x-www-form-urlencoded`), so each value shows up as its own field in Pabbly:
 
-- `fields`: readable values (phones in +27 E.164 format)
-- `mondayColumnValues`: the same values keyed by the original monday board's column IDs, so a "Create item" step can map them directly
-- `itemName`: the company name, used as the monday item name
+`submission_id`, `submitted_at`, `form_name`, `company_name`, `vat_registered`, `vat_number`, `main_contact_name`, `main_contact_email`, `main_contact_mobile`, `accounts_same_as_main`, `accounts_contact_name`, `accounts_email`, `accounts_phone`, `street_address`, `street_address_line_2`, `city`, `province`, `postal_code`, `country`, `popia_consent`, `page_url`
 
-While `SUBMIT_URL` is empty the form runs in demo mode and logs the payload to the browser console.
+Phone numbers are in +27 format (e.g. `+27821234567`). `submission_id` stays the same if someone retries, so you can filter duplicates in Pabbly.
 
 ## Hosting
 It's a static page, so any static host works: GitHub Pages, Netlify, Cloudflare Pages, or a WordPress page/iframe.

@@ -553,32 +553,15 @@
 <script>
 /* =========================================================
    CONFIG
-   SUBMIT_URL: where submissions are POSTed as JSON.
-   Point it at a Pabbly Connect / Make / Zapier webhook (or your
-   own endpoint) that creates the item on the monday.com board.
-   Leave empty for demo mode (payload is logged to the console).
+   PABBLY_WEBHOOK_URL: your Pabbly Connect "Webhook" trigger URL,
+   e.g. https://connect.pabbly.com/workflow/sendwebhookdata/XXXX
+   Each completed registration is POSTed to it as flat fields
+   (see buildPabblyFields below). Leave empty for demo mode.
    ========================================================= */
-const SUBMIT_URL = "";
+const PABBLY_WEBHOOK_URL = "https://connect.pabbly.com/webhook-listener/webhook/IjU3NmQwNTZhMDYzMDA0MzQ1MjZiIg_3D_3D_pc/IjU3NjcwNTZhMDYzNDA0MzQ1MjY1NTUzZDUxM2Ii_pc";
 const DRAFT_KEY = "tmn-billing-registration-draft";
 
-/* Field -> monday.com column ID on the original board, so the
-   webhook can map values one-to-one. */
-const MONDAY_COLUMNS = {
-  companyName: "short_text8esnfa4s",
-  vatNumber:   "short_text79ilt0la",
-  mainName:    "short_texte2bxsy01",
-  mainEmail:   "emailkmedday1",
-  mainMobile:  "phonevtkrene0",
-  accName:     "short_textzhnawys6",
-  accEmail:    "emailv7vewjj8",
-  accPhone:    "phone2xi525j2",
-  street:      "short_textgs8ndtla",
-  street2:     "short_text3phlf3mq",
-  city:        "short_text85y0qhlo",
-  province:    "short_textqhtvk8on",
-  postalCode:  "short_textuf1mxkqk"
-};
-
+const SMOOTH = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const form = $("#regForm");
@@ -641,7 +624,7 @@ function validateStep(i) {
     if (el.id === "notVat" || el.id === "sameAsMain") return;
     if (!paint(el, true) && !first) first = el;
   });
-  if (first) { first.focus({ preventScroll: true }); first.closest(".field").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (first) { first.focus({ preventScroll: true }); first.closest(".field").scrollIntoView({ behavior: SMOOTH, block: "center" }); }
   return !first;
 }
 
@@ -755,7 +738,7 @@ function go(i, focus = true) {
   renderStepper();
   if (focus) {
     const shell = $(".shell").getBoundingClientRect();
-    if (shell.top < 0 || shell.top > innerHeight * .5) $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (shell.top < 0 || shell.top > innerHeight * .5) $("#register").scrollIntoView({ behavior: SMOOTH, block: "start" });
     const target = $("input:not([disabled]):not([type=checkbox]), select", steps[i]);
     setTimeout(() => (target || steps[i].querySelector("h3")).focus({ preventScroll: true }), 50);
   }
@@ -837,6 +820,38 @@ $("#startOver").onclick = () => {
   maxReached = 0; go(0);
 };
 
+/* ---------- Pabbly payload ----------
+   Flat keys so each appears as its own field in Pabbly Connect.
+   The submission_id is the same for retries of one submission,
+   so duplicates can be filtered in Pabbly if needed. */
+let submissionId = null;
+function buildPabblyFields(d) {
+  submissionId = submissionId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  return {
+    submission_id: submissionId,
+    submitted_at: new Date().toISOString(),
+    form_name: "Account & Billing Registration",
+    company_name: d.companyName,
+    vat_registered: notVat.checked ? "No" : "Yes",
+    vat_number: d.vatNumber,
+    main_contact_name: d.mainName,
+    main_contact_email: d.mainEmail,
+    main_contact_mobile: d.mainMobile,
+    accounts_same_as_main: sameAsMain.checked ? "Yes" : "No",
+    accounts_contact_name: d.accName,
+    accounts_email: d.accEmail,
+    accounts_phone: d.accPhone,
+    street_address: d.street,
+    street_address_line_2: d.street2,
+    city: d.city,
+    province: d.province,
+    postal_code: d.postalCode,
+    country: "South Africa",
+    popia_consent: "Yes",
+    page_url: location.href.split("#")[0]
+  };
+}
+
 /* ---------- Submit ---------- */
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -846,27 +861,27 @@ form.addEventListener("submit", async e => {
 
   const alertBox = $("#formAlert"); alertBox.classList.remove("show");
   const d = data();
-  const payload = {
-    form: "Account & Billing Registration",
-    submittedAt: new Date().toISOString(),
-    itemName: d.companyName,
-    accountsSameAsMain: sameAsMain.checked,
-    vatRegistered: !notVat.checked,
-    fields: d,
-    mondayColumnValues: Object.fromEntries(Object.entries(MONDAY_COLUMNS).map(([k, col]) => [col, d[k]])),
-    consent: true
-  };
+  const fields = buildPabblyFields(d);
 
   nextBtn.disabled = backBtn.disabled = true; nextBtn.classList.add("loading");
   $(".label", nextBtn).textContent = "Submitting…";
   try {
-    if (SUBMIT_URL) {
+    if (PABBLY_WEBHOOK_URL) {
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
-      const res = await fetch(SUBMIT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl.signal });
+      // Sent as a "simple" form-encoded request so no CORS preflight is needed.
+      // no-cors means the browser can't read Pabbly's reply, but fetch still
+      // rejects on network failure, which shows the retry message.
+      await fetch(PABBLY_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(fields).toString(),
+        signal: ctrl.signal,
+        keepalive: true
+      });
       clearTimeout(t);
-      if (!res.ok) throw new Error("HTTP " + res.status);
     } else {
-      console.info("[Demo mode] No SUBMIT_URL set. Payload:", payload);
+      console.info("[Demo mode] No PABBLY_WEBHOOK_URL set. Fields:", fields);
       await new Promise(r => setTimeout(r, 900));
     }
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
@@ -889,7 +904,7 @@ function showSuccess(d) {
   current = steps.length; maxReached = -1; renderStepper();
   $$("#stepper li").forEach(li => { li.className = "done"; });
   $("#success").classList.add("show"); $("#success").focus({ preventScroll: true });
-  $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#register").scrollIntoView({ behavior: SMOOTH, block: "start" });
 }
 
 /* ---------- Init ---------- */
