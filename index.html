@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WATI Billing Registration</title>
+<style>
+  :root {
+    --brand: #0f766e;
+    --brand-dark: #115e59;
+    --brand-soft: #ccfbf1;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --error: #dc2626;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--brand) 0%, #134e4a 100%);
+    color: #fff;
+    padding: 56px 20px 120px;
+  }
+  .hero-inner { max-width: 1080px; margin: 0 auto; display: grid; gap: 40px; grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.15; margin: 16px 0 12px; }
+  .hero p { font-size: 18px; opacity: .9; margin: 0 0 24px; }
+  .benefits { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .benefits li { display: flex; gap: 12px; align-items: flex-start; }
+  .benefits li::before { content: "✓"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
+    padding: 28px;
+    color: var(--ink);
+    margin-bottom: -80px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 22px; }
+  .card .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; }
+  .steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); transition: background .2s; }
+  .steps span.on { background: var(--brand); }
+  .step-label { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  fieldset { border: 0; padding: 0; margin: 0; display: none; }
+  fieldset.active { display: block; }
+  legend { font-weight: 700; font-size: 16px; margin-bottom: 12px; padding: 0; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--error); }
+  .err { color: var(--error); font-size: 13px; margin-top: 4px; display: none; }
+  .field.invalid .err { display: block; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .plan input { position: absolute; opacity: 0; pointer-events: none; }
+  .plan label {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; margin: 0; height: 100%;
+    display: flex; flex-direction: column; gap: 2px; font-weight: 600; transition: border-color .15s, background .15s;
+  }
+  .plan label small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .plan input:checked + label { border-color: var(--brand); background: #f0fdfa; }
+  .plan input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+  .check label { font-weight: 400; margin: 0; }
+
+  .actions { display: flex; gap: 10px; justify-content: space-between; margin-top: 8px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 15px; border-radius: 8px; padding: 12px 20px; cursor: pointer; border: 0;
+  }
+  .primary { background: var(--brand); color: #fff; margin-left: auto; }
+  .primary:hover { background: var(--brand-dark); }
+  .primary:disabled { opacity: .6; cursor: wait; }
+  .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .form-error { background: #fef2f2; color: var(--error); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; display: none; }
+
+  .success { display: none; text-align: center; padding: 20px 0; }
+  .success .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-size: 32px; margin: 0 auto 12px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 120px 20px 48px; }
+  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .info div { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .info h3 { margin: 0 0 6px; font-size: 16px; }
+  .info p { margin: 0; color: var(--muted); font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 20px 40px; }
+
+  @media (max-width: 860px) {
+    .hero { padding-bottom: 40px; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .card { margin-bottom: 0; }
+    main { padding-top: 40px; }
+    .info { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .row, .plans { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">WhatsApp Business Platform</span>
+      <h1>Register your business for WATI billing</h1>
+      <p>Tell us who to bill and which plan you need. We'll set up your account and send your first invoice within one business day.</p>
+      <ul class="benefits">
+        <li>Billed locally in South African Rand (ZAR), VAT included</li>
+        <li>Pay by EFT, debit order or card</li>
+        <li>Monthly or annual plans, upgrade any time</li>
+        <li>Local onboarding and support from our team</li>
+      </ul>
+    </div>
+
+    <div class="card" id="card">
+      <div id="formWrap">
+        <h2>Billing registration</h2>
+        <p class="sub">Takes about 3 minutes. Fields marked optional can be left blank.</p>
+        <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <div class="step-label" id="stepLabel">Step 1 of 3 · Company details</div>
+        <div class="form-error" id="formError" role="alert"></div>
+
+        <form id="regForm" novalidate>
+          <!-- Step 1 -->
+          <fieldset class="active" data-step="1" data-title="Company details">
+            <legend>Company details</legend>
+            <div class="field">
+              <label for="companyName">Registered company name</label>
+              <input id="companyName" name="companyName" required autocomplete="organization">
+              <div class="err">Enter your registered company name.</div>
+            </div>
+            <div class="field">
+              <label for="tradingName">Trading name <span class="opt">(optional)</span></label>
+              <input id="tradingName" name="tradingName">
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="regNumber">Company reg. number</label>
+                <input id="regNumber" name="regNumber" required placeholder="2020/123456/07" pattern="^\d{4}/\d{6}/\d{2}$">
+                <div class="err">Use the format YYYY/NNNNNN/NN.</div>
+              </div>
+              <div class="field">
+                <label for="vatNumber">VAT number <span class="opt">(optional)</span></label>
+                <input id="vatNumber" name="vatNumber" inputmode="numeric" placeholder="4123456789" pattern="^4\d{9}$">
+                <div class="err">SA VAT numbers are 10 digits and start with 4.</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="address">Billing address</label>
+              <textarea id="address" name="address" rows="2" required autocomplete="street-address"></textarea>
+              <div class="err">Enter your billing address.</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" required autocomplete="address-level2">
+                <div class="err">Enter a city.</div>
+              </div>
+              <div class="field">
+                <label for="postalCode">Postal code</label>
+                <input id="postalCode" name="postalCode" required inputmode="numeric" pattern="^\d{4}$" autocomplete="postal-code">
+                <div class="err">Enter a 4-digit postal code.</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Step 2 -->
+          <fieldset data-step="2" data-title="Billing contact">
+            <legend>Billing contact</legend>
+            <div class="row">
+              <div class="field">
+                <label for="firstName">First name</label>
+                <input id="firstName" name="firstName" required autocomplete="given-name">
+                <div class="err">Enter a first name.</div>
+              </div>
+              <div class="field">
+                <label for="lastName">Last name</label>
+                <input id="lastName" name="lastName" required autocomplete="family-name">
+                <div class="err">Enter a last name.</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="email">Invoice email</label>
+              <input id="email" name="email" type="email" required autocomplete="email">
+              <div class="err">Enter a valid email address.</div>
+              <div class="hint">Invoices and statements are sent here.</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="phone">Contact number</label>
+                <input id="phone" name="phone" type="tel" required placeholder="+27 82 123 4567" autocomplete="tel">
+                <div class="err">Enter a valid phone number.</div>
+              </div>
+              <div class="field">
+                <label for="whatsappNumber">WhatsApp number to connect</label>
+                <input id="whatsappNumber" name="whatsappNumber" type="tel" required placeholder="+27 82 123 4567">
+                <div class="err">Enter the number you'll use on WhatsApp.</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="poNumber">Purchase order number <span class="opt">(optional)</span></label>
+              <input id="poNumber" name="poNumber">
+            </div>
+          </fieldset>
+
+          <!-- Step 3 -->
+          <fieldset data-step="3" data-title="Plan & payment">
+            <legend>Plan & payment</legend>
+            <div class="field" id="planField">
+              <label>Plan</label>
+              <div class="plans">
+                <div class="plan"><input type="radio" name="plan" id="planGrowth" value="Growth" required><label for="planGrowth">Growth<small>Small teams getting started</small></label></div>
+                <div class="plan"><input type="radio" name="plan" id="planPro" value="Pro"><label for="planPro">Pro<small>Automation & integrations</small></label></div>
+                <div class="plan"><input type="radio" name="plan" id="planBusiness" value="Business"><label for="planBusiness">Business<small>Larger teams, advanced controls</small></label></div>
+              </div>
+              <div class="err">Choose a plan.</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="cycle">Billing cycle</label>
+                <select id="cycle" name="cycle" required>
+                  <option value="">Select…</option>
+                  <option>Monthly</option>
+                  <option>Annual</option>
+                </select>
+                <div class="err">Choose a billing cycle.</div>
+              </div>
+              <div class="field">
+                <label for="paymentMethod">Payment method</label>
+                <select id="paymentMethod" name="paymentMethod" required>
+                  <option value="">Select…</option>
+                  <option>EFT</option>
+                  <option>Debit order</option>
+                  <option>Credit card</option>
+                </select>
+                <div class="err">Choose a payment method.</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Anything else we should know? <span class="opt">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="2"></textarea>
+            </div>
+            <div class="field check">
+              <input type="checkbox" id="terms" name="terms" required>
+              <label for="terms">I confirm I'm authorised to register this business and accept the terms of service. My details will be processed in line with POPIA.</label>
+            </div>
+            <div class="field" id="termsErr"><div class="err">Please accept to continue.</div></div>
+          </fieldset>
+
+          <!-- Honeypot for bots -->
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+          <div class="actions">
+            <button type="button" class="ghost" id="backBtn" hidden>Back</button>
+            <button type="submit" class="primary" id="nextBtn">Continue</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="success" id="success" role="status">
+        <div class="tick">✓</div>
+        <h2>You're registered</h2>
+        <p class="sub">Thanks, <span id="successName"></span>. We've received your details and will email your account setup and first invoice to <strong id="successEmail"></strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="info">
+    <div><h3>1. Register</h3><p>Fill in your company and billing details on this page.</p></div>
+    <div><h3>2. We set you up</h3><p>Our team verifies your details and activates your WATI account.</p></div>
+    <div><h3>3. Start messaging</h3><p>Connect your WhatsApp number and start talking to customers.</p></div>
+  </div>
+</main>
+
+<footer>Questions? Reply to your onboarding email or contact our support team.</footer>
+
+<script>
+  // Set this to your webhook (e.g. Pabbly Connect, Zapier, Make, or your own API).
+  // While empty, the form runs in demo mode and logs the submission to the console.
+  const SUBMIT_URL = "";
+
+  const form = document.getElementById("regForm");
+  const steps = [...form.querySelectorAll("fieldset")];
+  const bars = [...document.querySelectorAll(".steps span")];
+  const nextBtn = document.getElementById("nextBtn");
+  const backBtn = document.getElementById("backBtn");
+  const stepLabel = document.getElementById("stepLabel");
+  const formError = document.getElementById("formError");
+  let current = 0;
+
+  function phoneOk(v) { return v.replace(/[\s()-]/g, "").match(/^(\+?27|0)\d{9}$|^\+\d{8,15}$/); }
+
+  function validateField(el) {
+    const wrap = el.closest(".field");
+    let ok = el.checkValidity();
+    if (ok && el.type === "tel" && el.value) ok = !!phoneOk(el.value);
+    if (ok && el.required && !el.value.trim() && el.type !== "checkbox" && el.type !== "radio") ok = false;
+    if (wrap) wrap.classList.toggle("invalid", !ok);
+    return ok;
+  }
+
+  function validateStep(i) {
+    const fs = steps[i];
+    let ok = true, first = null;
+    fs.querySelectorAll("input:not([type=radio]):not([type=checkbox]), select, textarea").forEach(el => {
+      if (!validateField(el)) { ok = false; first = first || el; }
+    });
+    const radios = fs.querySelectorAll("input[type=radio]");
+    if (radios.length) {
+      const picked = [...radios].some(r => r.checked);
+      document.getElementById("planField").classList.toggle("invalid", !picked);
+      if (!picked) { ok = false; first = first || radios[0]; }
+    }
+    const terms = fs.querySelector("#terms");
+    if (terms) {
+      document.getElementById("termsErr").classList.toggle("invalid", !terms.checked);
+      if (!terms.checked) { ok = false; first = first || terms; }
+    }
+    if (first) first.focus();
+    return ok;
+  }
+
+  function show(i) {
+    steps.forEach((fs, j) => fs.classList.toggle("active", j === i));
+    bars.forEach((b, j) => b.classList.toggle("on", j <= i));
+    stepLabel.textContent = `Step ${i + 1} of ${steps.length} · ${steps[i].dataset.title}`;
+    backBtn.hidden = i === 0;
+    nextBtn.textContent = i === steps.length - 1 ? "Submit registration" : "Continue";
+    formError.style.display = "none";
+    current = i;
+  }
+
+  form.addEventListener("input", e => {
+    const wrap = e.target.closest(".field");
+    if (wrap && wrap.classList.contains("invalid")) validateField(e.target);
+  });
+  form.addEventListener("change", e => {
+    if (e.target.name === "plan") document.getElementById("planField").classList.remove("invalid");
+    if (e.target.id === "terms") document.getElementById("termsErr").classList.toggle("invalid", !e.target.checked);
+  });
+
+  backBtn.addEventListener("click", () => show(current - 1));
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validateStep(current)) return;
+    if (current < steps.length - 1) { show(current + 1); return; }
+
+    const data = Object.fromEntries(new FormData(form));
+    if (data.website) return; // bot
+    delete data.website;
+    data.terms = true;
+    data.submittedAt = new Date().toISOString();
+
+    nextBtn.disabled = true;
+    nextBtn.textContent = "Submitting…";
+    try {
+      if (SUBMIT_URL) {
+        const res = await fetch(SUBMIT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`Server responded ${res.status}`);
+      } else {
+        console.info("Demo mode – submission payload:", data);
+        await new Promise(r => setTimeout(r, 600));
+      }
+      document.getElementById("successName").textContent = data.firstName;
+      document.getElementById("successEmail").textContent = data.email;
+      document.getElementById("formWrap").style.display = "none";
+      document.getElementById("success").style.display = "block";
+    } catch (err) {
+      formError.textContent = "Something went wrong sending your registration. Please try again.";
+      formError.style.display = "block";
+      nextBtn.disabled = false;
+      nextBtn.textContent = "Submit registration";
+    }
+  });
+</script>
+</body>
+</html>
